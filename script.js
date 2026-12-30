@@ -24,18 +24,20 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const shareText = document.querySelector('#conversation blockquote').textContent.trim();
-const shareUrl = `${window.location.origin}${window.location.pathname}#conversation`;
+const conversation = document.querySelector('#conversation');
+const shareText = conversation.querySelector('blockquote').textContent.trim();
+const shareUrl = conversation.dataset.shareUrl;
+const shareTitle = conversation.dataset.shareTitle;
 const encodedMessage = encodeURIComponent(`${shareText} ${shareUrl}`);
 const shareStatus = document.querySelector('.share-status');
 
 document.querySelector('[data-share="sms"]').href = `sms:?&body=${encodedMessage}`;
 document.querySelector('[data-share="whatsapp"]').href = `https://wa.me/?text=${encodedMessage}`;
-document.querySelector('[data-share="email"]').href = `mailto:?subject=${encodeURIComponent("This week's Fi's Playbook conversation starter")}&body=${encodedMessage}`;
+document.querySelector('[data-share="email"]').href = `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodedMessage}`;
 
 document.querySelector('[data-share="native"]').addEventListener('click', async () => {
   if (navigator.share) {
-    try { await navigator.share({ title: "Fi's Playbook", text: shareText, url: shareUrl }); } catch (error) { /* Sharing was cancelled. */ }
+    try { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); } catch (error) { /* Sharing was cancelled. */ }
   } else {
     await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
     shareStatus.textContent = 'Conversation starter copied!';
